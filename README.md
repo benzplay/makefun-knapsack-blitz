@@ -8,4 +8,4 @@
 
 Exact 0/1 knapsack per case, choosing the cheapest exact method per case: DP over capacities, DP over values, meet-in-the-middle, or the sum when every usable item fits. Reads `/input/<id>.in`, writes `/output/<id>.out`. Python 3.13 standard library only.
 
-MIT license.
+MIT License.
