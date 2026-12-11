@@ -9,6 +9,48 @@ def solve_case(items, W):
     if total_w <= W:
         return total_v
     n = len(items)
+    if n <= 300 and not (n <= 34 and W > 20000 and total_v > 20000):
+        # Pareto frontier: weights ascending, values strictly increasing.
+        fw = [0]; fv = [0]
+        for idx, (w, v) in enumerate(items):
+            sw = [x + w for x in fw]; sv = [x + v for x in fv]
+            nw = []; nv = []; a = b = 0; la = len(fw); best = -1
+            while a < la or b < la:
+                if b >= la or (a < la and fw[a] < sw[b]):
+                    cw, cv = fw[a], fv[a]; a += 1
+                elif a >= la or sw[b] < fw[a]:
+                    cw, cv = sw[b], sv[b]; b += 1
+                else:
+                    cw, cv = fw[a], fv[a] if fv[a] >= sv[b] else sv[b]; a += 1; b += 1
+                if cw > W:
+                    break
+                if cv > best:
+                    best = cv; nw.append(cw); nv.append(cv)
+            fw, fv = nw, nv
+            if len(fw) > 1500 and (W <= 4000000 or total_v <= 4000000):
+                # frontier too wide: finish with a DP seeded from it
+                rest = items[idx + 1:]
+                if W <= total_v and W <= 4000000:
+                    dp = [0] * (W + 1)
+                    for cw, cv in zip(fw, fv):
+                        dp[cw] = cv
+                    for i in range(1, W + 1):
+                        if dp[i] < dp[i - 1]:
+                            dp[i] = dp[i - 1]
+                    for w2, v2 in rest:
+                        dp[w2:] = [x if x >= y + v2 else y + v2 for x, y in zip(dp[w2:], dp)]
+                    return dp[W]
+                dp = [W + 1] * (total_v + 1)
+                for cw, cv in zip(fw, fv):
+                    if cw < dp[cv]:
+                        dp[cv] = cw
+                for w2, v2 in rest:
+                    dp[v2:] = [x if x <= y + w2 else y + w2 for x, y in zip(dp[v2:], dp)]
+                for v2 in range(total_v, -1, -1):
+                    if dp[v2] <= W:
+                        return v2
+                return 0
+        return fv[-1]
     # cost estimates for the three exact methods
     cap_cost = n * W if W <= 4000000 else 1 << 62
     val_cost = n * total_v if total_v <= 4000000 else 1 << 62
